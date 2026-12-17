@@ -7,8 +7,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#15130F">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F5F1E8">
 <style>
   :root{
     --bg:#15130F;
@@ -244,6 +244,130 @@
   }
   #settings-sheet .save{ background:var(--amber); color:#1A1204; }
   #settings-sheet .cancel{ background:var(--surface-2); color:var(--ink); }
+
+  /* ================= Bold & modern theme (light) ================= */
+  :root{
+    --bg:#F5F1E8;
+    --surface:#FFFFFF;
+    --surface-2:#F0EBDF;
+    --amber:#FFB22E;
+    --amber-2:#FF7A1A;
+    --green:#16A85A;
+    --green-2:#0E8A47;
+    --red:#E5412F;
+    --ink:#1D1A14;
+    --ink-dim:#6F6858;
+    --radius:28px;
+  }
+  html,body{
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(255,170,50,.28), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(22,168,90,.12), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  header{ padding:16px 20px 8px; }
+  .brand .dot{
+    width:12px; height:12px; background:linear-gradient(135deg,var(--amber),var(--amber-2));
+    box-shadow:0 0 12px rgba(255,140,30,.7);
+  }
+  .brand h1{ font-size:20px; font-weight:800; letter-spacing:-0.2px; }
+  .brand .sub{ font-size:11px; letter-spacing:1.2px; text-transform:uppercase; }
+  .icon-btn{
+    width:42px; height:42px; border-radius:14px; color:var(--ink);
+    background:#fff; border:1px solid rgba(0,0,0,.08); box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+  .icon-btn:active{ transform:scale(.94); }
+  header + div a{
+    display:inline-block; padding:6px 12px; border-radius:99px; color:var(--ink-dim)!important;
+    background:#fff; border:1px solid rgba(0,0,0,.08); font-weight:600;
+  }
+
+  .progress-bar{ height:8px; background:rgba(0,0,0,.09); }
+  .progress-fill{
+    background:linear-gradient(90deg,var(--amber-2),var(--amber));
+    box-shadow:0 0 10px rgba(255,140,30,.5); border-radius:99px;
+  }
+  .progress-label{ font-size:12px; }
+  #picked-text{ color:var(--green); }
+
+  .card{
+    background:#fff; border:1px solid rgba(0,0,0,.06);
+    box-shadow:0 18px 44px rgba(60,40,10,.18), 0 2px 6px rgba(60,40,10,.08);
+  }
+  .card .img-wrap{ background:#EFEADD; }
+  .card img{ background:#EFEADD; }
+  .no-img{ color:var(--ink-dim); }
+  .stamp{ border-radius:14px; font-weight:900; font-size:26px; background:rgba(255,255,255,.8); }
+
+  .card .footer{
+    padding:16px 18px 18px; background:#fff; border-top:1px solid rgba(0,0,0,.07);
+  }
+  .loc-badge{
+    background:linear-gradient(135deg,var(--amber) 0%,var(--amber-2) 100%);
+    color:#1B0F00; font-weight:900; font-size:38px; line-height:1; letter-spacing:0.5px;
+    padding:10px 20px 10px 16px; border-radius:18px;
+    box-shadow:0 8px 20px rgba(255,130,20,.35), inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .card .title{ margin-top:12px; font-size:14.5px; color:#3A352A; font-weight:500; line-height:1.4; }
+  .card .meta-row{ margin-top:10px; gap:8px; flex-wrap:wrap; }
+  .price-chip{
+    background:rgba(22,168,90,.12); color:var(--green-2); border:1px solid rgba(22,168,90,.35);
+    font-size:15px; font-weight:800; padding:5px 12px;
+  }
+  .qty-chip{
+    background:var(--surface-2); color:#5A5446; border:1px solid rgba(0,0,0,.07);
+    font-size:12px; padding:5px 11px;
+  }
+
+  #empty h2, #direction-select h2{ font-size:24px; font-weight:800; letter-spacing:-0.3px; }
+  #empty .stat b{
+    font-size:38px; font-weight:900;
+    background:linear-gradient(135deg,var(--amber),var(--amber-2));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .dir-btn{
+    background:#fff; border:1.5px solid rgba(0,0,0,.08); color:var(--ink);
+    border-radius:20px; padding:20px 20px; box-shadow:0 8px 22px rgba(60,40,10,.12);
+  }
+  .dir-btn:active{ transform:scale(.98); border-color:var(--amber-2); background:#FFF6E6; }
+  .dir-arrow{ font-size:30px; color:var(--amber-2); }
+  .dir-btn .dir-label{ font-size:16.5px; font-weight:800; }
+
+  #controls{ gap:10px; padding:12px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .big-buttons{ gap:14px; }
+  .big-btn{
+    border-radius:24px; padding:22px 0; font-size:14px; font-weight:900; letter-spacing:1.2px;
+    transition:transform .08s ease, filter .15s ease;
+  }
+  .big-btn:active{ transform:scale(.96); }
+  .big-btn .big-icon{ font-size:40px; font-weight:900; }
+  .big-btn.skip{
+    background:#fff; color:var(--red); border:2.5px solid var(--red);
+    box-shadow:0 6px 16px rgba(229,65,47,.15);
+  }
+  .big-btn.skip:active{ background:#FFE9E6; }
+  .big-btn.pick{
+    background:linear-gradient(180deg,#22C56D 0%,var(--green-2) 100%);
+    color:#fff; box-shadow:0 10px 24px rgba(22,168,90,.4), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .big-btn.pick:active{ filter:brightness(.93); }
+  .ctrl-btn.small{
+    width:44px; height:44px; background:#fff; color:var(--ink-dim);
+    border:1px solid rgba(0,0,0,.08); box-shadow:0 2px 8px rgba(0,0,0,.08);
+  }
+
+  #status button{ background:linear-gradient(135deg,var(--amber),var(--amber-2)); border-radius:14px; }
+  #status .spinner{ border-color:rgba(0,0,0,.1); border-top-color:var(--amber-2); }
+  #settings-overlay{ background:rgba(30,20,0,.4); }
+  #settings-sheet{ background:#fff; border-top:1px solid rgba(0,0,0,.08); border-radius:26px 26px 0 0; }
+  #settings-sheet .save{ background:linear-gradient(135deg,var(--amber),var(--amber-2)); }
+  #settings-sheet .cancel{ background:var(--surface-2); color:var(--ink); }
+  #settings-sheet input{ background:#F7F4EC; border:1px solid rgba(0,0,0,.12); color:var(--ink); }
+
+  @keyframes cardIn{ from{ opacity:0; transform:translateY(14px) scale(.97); } }
+  #stack .card:last-child{ animation:cardIn .25s ease-out; }
 </style>
 </head>
 <body>
@@ -334,9 +458,9 @@
 <div id="settings-overlay">
   <div id="settings-sheet">
     <h3>Proxy connection</h3>
-    <p class="hint">The URL of your eBay proxy (Cloudflare Tunnel or local address).</p>
+    <p class="hint">The URL of your eBay proxy (your ngrok address).</p>
     <label>Proxy URL</label>
-    <input id="proxy-url-input" placeholder="https://your-tunnel.trycloudflare.com" autocapitalize="off" autocorrect="off">
+    <input id="proxy-url-input" placeholder="https://chance-impart-decathlon.ngrok-free.dev" autocapitalize="off" autocorrect="off">
     <label>API Key</label>
     <input id="api-key-input" placeholder="Set in your .env as PROXY_API_KEY" autocapitalize="off" autocorrect="off">
     <div class="row">
