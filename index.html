@@ -393,6 +393,21 @@
   .big-btn .big-icon{ font-size:28px; }
   .small-row{ padding-top:0; gap:18px; }
   .ctrl-btn.small{ width:34px; height:34px; font-size:14px; }
+
+  /* ---- balanced: medium image, bigger info + buttons ---- */
+  .card{ height:auto; max-height:100%; }
+  .card .img-wrap{ flex:none; height:min(40vh,340px); }
+  .card .footer{ padding:14px 16px 16px; gap:10px 10px; }
+  .loc-badge{ font-size:36px; padding:8px 16px 8px 12px; border-radius:16px; }
+  .card .title{ font-size:15px; line-height:1.35; color:#2B261C; font-weight:600; }
+  .price-chip{ font-size:20px; padding:6px 14px; font-weight:900; }
+  .qty-chip{ font-size:13px; padding:5px 11px; }
+  #controls{ gap:8px; padding:10px 14px calc(14px + env(safe-area-inset-bottom)); }
+  .big-btn{ padding:20px 0; border-radius:22px; font-size:14px; gap:4px; }
+  .big-btn .big-icon{ font-size:36px; }
+  .ctrl-btn.small{ width:40px; height:40px; font-size:16px; }
+  #stack .card:not(:last-child) > *{ visibility:hidden; }
+  #stack .card:not(:last-child){ background:#F3EEE2; }
 </style>
 </head>
 <body>
