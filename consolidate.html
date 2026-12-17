@@ -302,7 +302,14 @@
   let doneCount = 0;
   let totalCount = 0;
 
-  function getProxyUrl(){ return localStorage.getItem('picker_proxy_url') || ''; }
+  function getProxyUrl(){
+    var DEFAULT_PROXY = 'https://chance-impart-decathlon.ngrok-free.dev';
+    var u = '';
+    try { u = localStorage.getItem('picker_proxy_url') || ''; } catch(e){}
+    // use the permanent address unless a different, non-trycloudflare one was saved
+    if (!u || u.indexOf('trycloudflare.com') >= 0) return DEFAULT_PROXY;
+    return u;
+  }
   function setProxyUrl(url){ localStorage.setItem('picker_proxy_url', url.replace(/\/+$/,'')); }
   function getApiKey(){ return localStorage.getItem('picker_api_key') || ''; }
   function setApiKey(key){ localStorage.setItem('picker_api_key', key); }
@@ -310,7 +317,7 @@
   // Wraps fetch() to always send the API key header
   function apiFetch(path, options){
     options = options || {};
-    options.headers = Object.assign({}, options.headers, { 'X-GameJunkie-Key': getApiKey() });
+    options.headers = Object.assign({}, options.headers, { 'X-GameJunkie-Key': getApiKey(), 'ngrok-skip-browser-warning': '1' });
     return fetch(getProxyUrl() + path, options);
   }
 

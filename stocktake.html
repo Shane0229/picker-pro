@@ -195,11 +195,18 @@
 <script>
 (function(){
   const $ = id => document.getElementById(id);
-  function getProxyUrl(){ try { return localStorage.getItem('picker_proxy_url') || ''; } catch(e){ return ''; } }
+  function getProxyUrl(){
+    var DEFAULT_PROXY = 'https://chance-impart-decathlon.ngrok-free.dev';
+    var u = '';
+    try { u = localStorage.getItem('picker_proxy_url') || ''; } catch(e){}
+    // use the permanent address unless a different, non-trycloudflare one was saved
+    if (!u || u.indexOf('trycloudflare.com') >= 0) return DEFAULT_PROXY;
+    return u;
+  }
   function getApiKey(){ try { return localStorage.getItem('picker_api_key') || ''; } catch(e){ return ''; } }
   function apiFetch(path, options){
     options = options || {};
-    options.headers = Object.assign({}, options.headers, { 'X-GameJunkie-Key': getApiKey() });
+    options.headers = Object.assign({}, options.headers, { 'X-GameJunkie-Key': getApiKey(), 'ngrok-skip-browser-warning': '1' });
     return fetch(getProxyUrl() + path, options);
   }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
