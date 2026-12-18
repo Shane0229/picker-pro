@@ -440,7 +440,7 @@
         <div class="sub" id="brand-sub">GameJunkie</div>
       </div>
     </div>
-    <button class="icon-btn" id="settings-btn" aria-label="Settings">⚙</button>
+    <div style="display:flex;gap:8px"><button class="icon-btn" id="header-refresh" aria-label="Refresh" title="Refresh">⟳</button><button class="icon-btn" id="settings-btn" aria-label="Settings">⚙</button></div>
   </header>
 
   <div style="padding:0 18px 6px; flex-shrink:0;">
@@ -960,6 +960,7 @@
     render();
   });
   els.refreshBtn.addEventListener('click', () => loadPickList(true));
+  document.getElementById('header-refresh').addEventListener('click', () => loadPickList(true));
 
   // Keyboard support for desktop use
   document.addEventListener('keydown', (e) => {
