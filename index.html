@@ -408,6 +408,25 @@
   .ctrl-btn.small{ width:40px; height:40px; font-size:16px; }
   #stack .card:not(:last-child) > *{ visibility:hidden; }
   #stack .card:not(:last-child){ background:#F3EEE2; }
+
+  /* ---- Media / Clothing switch + platform chips ---- */
+  .mode-switch{ display:flex; gap:6px; margin:2px 18px 8px; padding:4px; border-radius:16px;
+    background:rgba(0,0,0,.07); flex-shrink:0; }
+  .mode-switch button{ flex:1; border:none; background:transparent; color:var(--ink-dim);
+    font-weight:800; font-size:15px; padding:10px 0; border-radius:12px; cursor:pointer; letter-spacing:.3px; }
+  .mode-switch button.on{ background:#fff; color:var(--ink); box-shadow:0 3px 10px rgba(60,40,10,.18); }
+  .mode-switch button[data-mode="clothing"].on{ background:linear-gradient(135deg,#FF6FA8,#E0408A); color:#fff; }
+  .mode-switch button[data-mode="media"].on{ background:linear-gradient(135deg,var(--amber),var(--amber-2)); color:#1B0F00; }
+  .plat-chip{ font-size:12px; font-weight:900; letter-spacing:.8px; text-transform:uppercase; padding:5px 10px; border-radius:99px; color:#fff; }
+  .plat-chip.vinted{ background:#09A5A0; }
+  .plat-chip.depop{ background:#E5312B; }
+  .plat-chip.ebay{ background:#3366CC; }
+
+  /* fit: let the photo shrink so title + chips are never cut off */
+  .card .img-wrap{ flex:0 1 min(40vh,340px); height:auto; min-height:140px; }
+  .card .footer{ flex-shrink:0; }
+  .mode-switch{ margin:0 18px 6px; padding:3px; }
+  .mode-switch button{ padding:7px 0; font-size:14px; }
 </style>
 </head>
 <body>
@@ -426,6 +445,11 @@
 
   <div style="padding:0 18px 6px; flex-shrink:0;">
     <a href="./consolidate.html" style="font-size:12px; color:var(--ink-dim); text-decoration:none;">📦 Box Consolidator →</a>
+  </div>
+
+  <div class="mode-switch" id="mode-switch">
+    <button data-mode="media">📀 Media</button>
+    <button data-mode="clothing">👗 Clothing</button>
   </div>
 
   <div class="progress-wrap">
@@ -601,6 +625,22 @@
     loadPickList();
   });
 
+  // ---------------- Media / Clothing mode ----------------
+  let MODE = 'media';
+  try { MODE = localStorage.getItem('picker_mode') === 'clothing' ? 'clothing' : 'media'; } catch(e){}
+  const modeButtons = document.querySelectorAll('#mode-switch button');
+  function syncModeButtons(){
+    modeButtons.forEach(b => b.classList.toggle('on', b.dataset.mode === MODE));
+  }
+  modeButtons.forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.mode === MODE) return;
+    MODE = b.dataset.mode;
+    try { localStorage.setItem('picker_mode', MODE); } catch(e){}
+    syncModeButtons();
+    loadPickList();
+  }));
+  syncModeButtons();
+
   // ---------------- Loading ----------------
   function showStatus(text){
     els.status.style.display = 'flex';
@@ -625,13 +665,14 @@
     }
     showStatus('Loading pick list…');
     try {
-      const res = await apiFetch('/api/pick-list');
+      const res = await apiFetch('/api/pick-list?mode=' + encodeURIComponent(MODE));
       if (!res.ok){
         const body = await res.json().catch(()=>({}));
         throw new Error(body.error || ('Server returned ' + res.status));
       }
       const data = await res.json();
       rawItems = data.items || [];
+      document.getElementById('brand-sub').textContent = data.note ? ('⚠ ' + data.note) : (MODE === 'clothing' ? 'GameJunkie · Clothing' : 'GameJunkie · Media');
       pickedIds = new Set();
       history = [];
 
@@ -733,9 +774,9 @@
       const remaining = queue.length;
       els.statPicked.textContent = pickedIds.size;
       els.statRemaining.textContent = remaining;
-      els.emptyTitle.textContent = totalCount === 0 ? 'Nothing to pick' : 'All picked!';
+      els.emptyTitle.textContent = totalCount === 0 ? (MODE === 'clothing' ? 'No clothing to pick' : 'Nothing to pick') : 'All picked!';
       els.emptySub.textContent = totalCount === 0
-        ? 'No unshipped orders right now.'
+        ? (MODE === 'clothing' ? 'No unpicked clothing sales right now.' : 'No unshipped orders right now.')
         : 'Nice work — everything\'s off the shelf.';
       return;
     }
@@ -761,7 +802,12 @@
     imgWrap.className = 'img-wrap';
     if (item.image){
       const img = document.createElement('img');
-      img.src = item.image;
+      if (item.image.charAt(0) === '/'){
+        // photo served by the proxy: fetch with the key, then show it
+        apiFetch(item.image).then(r => r.ok ? r.blob() : Promise.reject()).then(b => { img.src = URL.createObjectURL(b); }).catch(()=>{});
+      } else {
+        img.src = item.image;
+      }
       img.alt = item.title || item.location;
       img.draggable = false;
       imgWrap.appendChild(img);
@@ -784,6 +830,7 @@
       '<span class="loc-badge">📍 ' + escapeHtml(item.location) + '</span>' +
       (item.title ? '<div class="title">' + escapeHtml(item.title) + '</div>' : '') +
       '<div class="meta-row">' +
+        (item.platform && (MODE === 'clothing' || item.platform !== 'ebay') ? '<span class="plat-chip ' + escapeHtml(item.platform) + '">' + escapeHtml(item.platform) + '</span>' : '') +
         (item.price != null ? '<span class="price-chip">$' + Number(item.price).toFixed(2) + '</span>' : '') +
         (item.qty > 1 ? '<span class="qty-chip">Qty ' + item.qty + '</span>' : '') +
         (item.condition ? '<span class="qty-chip">' + escapeHtml(item.condition) + '</span>' : '') +
