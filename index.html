@@ -655,10 +655,10 @@
   function showError(text){
     els.status.style.display = 'flex';
     els.statusText.innerHTML = text + '<br><button id="retry-btn">Try again</button>';
-    document.getElementById('retry-btn').addEventListener('click', loadPickList);
+    document.getElementById('retry-btn').addEventListener('click', () => loadPickList(true));
   }
 
-  async function loadPickList(){
+  async function loadPickList(fresh){
     const base = getProxyUrl();
     if (!base){
       showError('No proxy connected yet.<br>Tap the ⚙ icon to set it up.');
@@ -667,7 +667,7 @@
     showStatus('Checking for new orders…');
     pickingActive = false; loadingList = true;
     try {
-      const res = await apiFetch('/api/pick-list?mode=' + encodeURIComponent(MODE));
+      const res = await apiFetch('/api/pick-list?mode=' + encodeURIComponent(MODE) + (fresh === true ? '&fresh=1' : ''));
       if (!res.ok){
         const body = await res.json().catch(()=>({}));
         throw new Error(body.error || ('Server returned ' + res.status));
@@ -726,7 +726,7 @@
       toast('🆕 ' + fresh.length + (fresh.length === 1 ? ' new item' : ' new items') + ' added');
     } catch (e){ /* quiet: try again next time */ }
   }
-  setInterval(quietRefresh, 60000);
+  setInterval(quietRefresh, 120000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) quietRefresh(); });
 
   function startPolling(){
@@ -959,7 +959,7 @@
     }
     render();
   });
-  els.refreshBtn.addEventListener('click', loadPickList);
+  els.refreshBtn.addEventListener('click', () => loadPickList(true));
 
   // Keyboard support for desktop use
   document.addEventListener('keydown', (e) => {

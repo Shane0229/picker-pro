@@ -1,4 +1,4 @@
-const CACHE = 'picker-pro-shell-v17';
+const CACHE = 'picker-pro-shell-v18';
 const SHELL = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
