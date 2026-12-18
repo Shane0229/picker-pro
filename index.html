@@ -603,6 +603,7 @@
   function apiFetch(path, options){
     options = options || {};
     options.headers = Object.assign({}, options.headers, { 'X-GameJunkie-Key': getApiKey(), 'ngrok-skip-browser-warning': '1' });
+    options.cache = 'no-store';
     return fetch(getProxyUrl() + path, options);
   }
 
@@ -663,7 +664,8 @@
       showError('No proxy connected yet.<br>Tap the ⚙ icon to set it up.');
       return;
     }
-    showStatus('Loading pick list…');
+    showStatus('Checking for new orders…');
+    pickingActive = false; loadingList = true;
     try {
       const res = await apiFetch('/api/pick-list?mode=' + encodeURIComponent(MODE));
       if (!res.ok){
@@ -672,6 +674,7 @@
       }
       const data = await res.json();
       rawItems = data.items || [];
+      knownIds = new Set(rawItems.map(it => it.orderLineItemId));
       document.getElementById('brand-sub').textContent = data.note ? ('⚠ ' + data.note) : (MODE === 'clothing' ? 'GameJunkie · Clothing' : 'GameJunkie · Media');
       pickedIds = new Set();
       history = [];
@@ -691,8 +694,40 @@
       startPolling();
     } catch (err){
       showError('Couldn\'t reach the proxy.<br>' + escapeHtml(err.message));
+    } finally {
+      loadingList = false;
     }
   }
+
+  // ---------------- Quiet re-check for new orders ----------------
+  function toast(msg){
+    let t = document.getElementById('toast');
+    if (!t){
+      t = document.createElement('div'); t.id = 'toast';
+      t.style.cssText = 'position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#1D1A14;color:#fff;font-weight:800;font-size:14px;padding:10px 18px;border-radius:99px;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:opacity .3s;opacity:0;pointer-events:none';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg; t.style.opacity = '1';
+    clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = '0'; }, 3500);
+  }
+
+  async function quietRefresh(){
+    if (!pickingActive || loadingList || document.hidden || !getProxyUrl()) return;
+    const modeAtStart = MODE;
+    try {
+      const res = await apiFetch('/api/pick-list?mode=' + encodeURIComponent(MODE));
+      if (!res.ok || modeAtStart !== MODE || loadingList || !pickingActive) return;
+      const data = await res.json();
+      const fresh = (data.items || []).filter(it => !knownIds.has(it.orderLineItemId) && !pickedIds.has(it.orderLineItemId));
+      if (!fresh.length) return;
+      fresh.forEach(it => { knownIds.add(it.orderLineItemId); rawItems.push(it); queue.push(it); });
+      totalCount = rawItems.length;
+      render();
+      toast('🆕 ' + fresh.length + (fresh.length === 1 ? ' new item' : ' new items') + ' added');
+    } catch (e){ /* quiet: try again next time */ }
+  }
+  setInterval(quietRefresh, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) quietRefresh(); });
 
   function startPolling(){
     if (pollTimer) clearInterval(pollTimer);
@@ -745,7 +780,10 @@
     els.dirEndSub.textContent = availableItems[availableItems.length - 1].location + ' first';
   }
 
+  let pickingActive = false, loadingList = false, knownIds = new Set();
+
   function beginSession(direction){
+    pickingActive = true;
     const availableItems = rawItems.filter(it => !pickedIds.has(it.orderLineItemId));
     queue = direction === 'end' ? availableItems.slice().reverse() : availableItems.slice();
     totalCount = rawItems.length;
