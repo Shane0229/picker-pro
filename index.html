@@ -427,6 +427,34 @@
   .card .footer{ flex-shrink:0; }
   .mode-switch{ margin:0 18px 6px; padding:3px; }
   .mode-switch button{ padding:7px 0; font-size:14px; }
+
+  /* ---- short / small phones: squeeze the chrome so location + title never get cut off ---- */
+  .card .img-wrap{ min-height:70px; }
+  @media (max-height:740px){
+    .brand .sub{ display:none; }
+    header{ padding:8px 16px 2px; }
+    .icon-btn{ width:38px; height:38px; }
+    .mode-switch{ margin:0 16px 4px; }
+    .mode-switch button{ padding:6px 0; font-size:13.5px; }
+    .progress-wrap{ padding:0 16px 4px; }
+    .loc-badge{ font-size:30px; padding:5px 12px 5px 8px; }
+    .card .footer{ padding:10px 14px 12px; gap:6px 8px; }
+    .price-chip{ font-size:17px; padding:4px 11px; }
+    .card .title{ font-size:13.5px; line-height:1.3; }
+    #controls{ padding:6px 12px calc(8px + env(safe-area-inset-bottom)); gap:4px; }
+    .big-btn{ padding:12px 0; border-radius:18px; }
+    .big-btn .big-icon{ font-size:26px; }
+    .ctrl-btn.small{ width:32px; height:32px; font-size:13px; }
+  }
+  @media (max-height:640px){
+    header + div{ display:none; }          /* Box Consolidator link row (still in the menu on taller screens) */
+    .progress-label{ display:none; }
+    .loc-badge{ font-size:26px; }
+    .card .title{ -webkit-line-clamp:1; }
+    .big-btn{ padding:9px 0; }
+    .big-btn .big-icon{ font-size:22px; }
+    .small-row{ display:none; }
+  }
 </style>
 </head>
 <body>
