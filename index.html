@@ -407,7 +407,6 @@
   .big-btn{ padding:20px 0; border-radius:22px; font-size:14px; gap:4px; }
   .big-btn .big-icon{ font-size:36px; }
   .ctrl-btn.small{ width:40px; height:40px; font-size:16px; }
-  #stack .card:not(:last-child) > *{ visibility:hidden; }
   #stack .card:not(:last-child){ background:#F3EEE2; }
 
   /* ---- Media / Clothing switch + platform chips ---- */
@@ -877,6 +876,13 @@
     card.style.zIndex = 10 - stackIndex;
     card.style.opacity = stackIndex === 2 ? '0.6' : '1';
 
+    if (stackIndex > 0){
+      // cards waiting behind the top one: just the card edge, no contents
+      card.style.background = '#F3EEE2';
+      card.style.minHeight = '120px';
+      return card;
+    }
+
     const imgWrap = document.createElement('div');
     imgWrap.className = 'img-wrap';
     if (item.image){
@@ -906,8 +912,8 @@
     const footer = document.createElement('div');
     footer.className = 'footer';
     footer.innerHTML =
-      '<span class="loc-badge">📍 ' + escapeHtml(item.location) + '</span>' +
-      (item.title ? '<div class="title">' + escapeHtml(item.title) + '</div>' : '') +
+      '<span class="loc-badge">📍 ' + escapeHtml(item.location || 'NO LOCATION') + '</span>' +
+      '<div class="title">' + escapeHtml(item.title || '(title missing)') + '</div>' +
       '<div class="meta-row">' +
         (item.platform && (MODE === 'clothing' || item.platform !== 'ebay') ? '<span class="plat-chip ' + escapeHtml(item.platform) + '">' + escapeHtml(item.platform) + '</span>' : '') +
         (item.price != null ? '<span class="price-chip">$' + Number(item.price).toFixed(2) + '</span>' : '') +
