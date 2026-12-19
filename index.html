@@ -455,6 +455,16 @@
     .big-btn .big-icon{ font-size:22px; }
     .small-row{ display:none; }
   }
+
+  /* ---- iPhone Safari: never let the page pan/scroll (the swipe animation used to push the header off-screen) ---- */
+  html,body{ position:fixed; top:0; left:0; right:0; bottom:0; width:100%; overflow:hidden; touch-action:manipulation; }
+  #app{ position:absolute; top:0; left:0; right:0; overflow:hidden; }
+  #stack{ overflow:hidden; contain:paint; padding-bottom:14px; }
+
+  /* ---- photo can never spill out of its box (Safari + big eBay photos) ---- */
+  .card .img-wrap{ position:relative; overflow:hidden; }
+  .card .img-wrap > img{ position:absolute; top:0; left:0; width:100%; height:100%; max-width:100%; max-height:100%; object-fit:contain; }
+  .card .footer{ position:relative; z-index:2; background:#fff; }
 </style>
 </head>
 <body>
@@ -948,6 +958,7 @@
     if (idx !== -1) queue.splice(idx, 1);
 
     history.push({ item, action });
+    try { window.scrollTo(0, 0); document.documentElement.scrollLeft = 0; document.body.scrollLeft = 0; } catch(e){}
 
     if (action === 'pick'){
       pickedIds.add(item.orderLineItemId);
