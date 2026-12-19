@@ -30,7 +30,8 @@
     overflow:hidden; overscroll-behavior:none;
   }
   #app{
-    display:flex; flex-direction:column; height:100dvh;
+    display:flex; flex-direction:column; height:100vh; height:100dvh; height:var(--app-h, 100dvh);
+    overflow:hidden;
     padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom);
   }
 
@@ -653,6 +654,18 @@
     els.settingsOverlay.style.display = 'none';
     loadPickList();
   });
+
+
+  // Some phone browsers report the screen height wrongly (it ignores the address bar),
+  // which pushes the bottom of the app off-screen. Measure the real visible height.
+  function fitHeight(){
+    const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+    document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+  }
+  fitHeight();
+  window.addEventListener('resize', fitHeight);
+  window.addEventListener('orientationchange', () => setTimeout(fitHeight, 250));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fitHeight);
 
   // ---------------- Media / Clothing mode ----------------
   let MODE = 'media';
